@@ -1,5 +1,9 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
+import { BASE_URL } from '../shared/transport';
+import { getTemplateFields } from './methods/getTemplateFields';
+import { searchAccounts, searchTemplates } from './methods/listSearch';
 import { accountDescription } from './resources/account';
+import { messageDescription } from './resources/message';
 
 export class Notizy implements INodeType {
 	description: INodeTypeDescription = {
@@ -23,7 +27,7 @@ export class Notizy implements INodeType {
 			},
 		],
 		requestDefaults: {
-			baseURL: 'https://api.notizy.id',
+			baseURL: BASE_URL,
 			headers: {
 				Accept: 'application/json',
 				'Content-Type': 'application/json',
@@ -40,10 +44,20 @@ export class Notizy implements INodeType {
 						name: 'Account',
 						value: 'account',
 					},
+					{
+						name: 'Message',
+						value: 'message',
+					},
 				],
 				default: 'account',
 			},
 			...accountDescription,
+			...messageDescription,
 		],
+	};
+
+	methods = {
+		listSearch: { searchAccounts, searchTemplates },
+		resourceMapping: { getTemplateFields },
 	};
 }

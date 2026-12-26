@@ -1,6 +1,6 @@
 {
 	"name": "@notizy/n8n-nodes-notizy",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"description": "Official n8n community node for Notizy, the customer messaging inbox for WhatsApp and other chat channels",
 	"license": "MIT",
 	"homepage": "https://notizy.id",

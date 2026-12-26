@@ -26,6 +26,9 @@ Each event is one item with `id`, `event`, `created_at` and `data`. For example,
 
 ### Notizy
 
+- **Message**
+  - **Reply**: send text, an image, a video, audio or a document in an existing conversation, on any channel.
+  - **Send Template**: send an approved WhatsApp template to a phone number, at any time. The node shows a field for every value the template needs.
 - **Account**
   - **Get Many**: retrieve the connected accounts of every channel. Each account's `id` is the `account_id` used across the Notizy API.
 
@@ -40,12 +43,30 @@ The key gives full access to your organization, so keep it secret.
 
 ## Usage
 
-### Start a workflow when a customer writes
+### Answer a customer's message
 
 1. Add the **Notizy Trigger** node and choose your credential.
 2. Keep the event **Message Received**.
-3. Click **Listen for test event** and send a message to one of your Notizy accounts.
-4. Add the nodes that should follow, then activate the workflow.
+3. Click **Execute step** (**Listen for test event** in older n8n versions) and send a message to one of your Notizy accounts.
+4. Add the **Notizy** node with the resource **Message** and the operation **Reply**.
+5. Set **Conversation ID** to `{{ $json.data.conversation_id }}` and write the text.
+6. Activate the workflow.
+
+WhatsApp, Messenger and Instagram only take replies within 24 hours of the contact's last message. After that, use **Send Template** on WhatsApp.
+
+If you also start workflows on **Message Sent**, do not reply in them: every reply would start the workflow again.
+
+### Send a WhatsApp template
+
+1. Add the **Notizy** node with the resource **Message** and the operation **Send Template**.
+2. Choose the number to send from, enter the contact's phone number with its country code, such as `6281234567890`, and choose a template.
+3. Fill in the template's fields. They accept expressions, so you can use data from earlier nodes.
+
+Templates use your Notizy message quota. Carousel templates whose cards have variables and limited-time offers with an end date are not supported yet.
+
+The output has the status `PENDING`: Notizy accepted the message and sends it right after. To follow it, start a workflow on **Message Delivered** or **Message Failed**. When n8n retries a step, the message is still sent only once.
+
+### How the trigger works
 
 The node creates its own webhook in Notizy when the workflow is activated and removes it when the workflow is deactivated. It only accepts requests signed by Notizy.
 

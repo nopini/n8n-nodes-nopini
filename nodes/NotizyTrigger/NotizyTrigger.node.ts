@@ -1,15 +1,12 @@
 import {
-	NodeApiError,
 	NodeConnectionTypes,
-	type IDataObject,
 	type IHookFunctions,
-	type IHttpRequestMethods,
 	type INodeType,
 	type INodeTypeDescription,
 	type IWebhookFunctions,
 	type IWebhookResponseData,
-	type JsonObject,
 } from 'n8n-workflow';
+import { notizyApiRequest } from '../shared/transport';
 import { isValidSignature } from './signature';
 
 interface NotizyWebhook {
@@ -20,34 +17,20 @@ interface NotizyWebhook {
 	secret: string;
 }
 
-async function webhooksRequest<T>(
-	context: IHookFunctions,
-	method: IHttpRequestMethods,
-	path = '',
-	body?: IDataObject,
-): Promise<T> {
-	try {
-		return (await context.helpers.httpRequestWithAuthentication.call(context, 'notizyApi', {
-			method,
-			url: `https://api.notizy.id/v1/webhooks${path}`,
-			body,
-			json: true,
-		})) as T;
-	} catch (error) {
-		throw new NodeApiError(context.getNode(), error as JsonObject);
-	}
-}
-
 /** This node's webhooks in Notizy: n8n gives every trigger its own URL. */
 async function findOwnWebhooks(context: IHookFunctions): Promise<NotizyWebhook[]> {
 	const url = context.getNodeWebhookUrl('default');
-	const { data } = await webhooksRequest<{ data: NotizyWebhook[] }>(context, 'GET');
+	const { data } = await notizyApiRequest<{ data: NotizyWebhook[] }>(
+		context,
+		'GET',
+		'/v1/webhooks',
+	);
 	return data.filter((webhook) => webhook.url === url);
 }
 
 async function deleteOwnWebhooks(context: IHookFunctions): Promise<void> {
 	for (const { id } of await findOwnWebhooks(context)) {
-		await webhooksRequest(context, 'DELETE', `/${encodeURIComponent(id)}`);
+		await notizyApiRequest(context, 'DELETE', `/v1/webhooks/${encodeURIComponent(id)}`);
 	}
 	delete context.getWorkflowStaticData('node').webhookSecret;
 }
@@ -194,9 +177,11 @@ export class NotizyTrigger implements INodeType {
 			},
 
 			async create(this: IHookFunctions): Promise<boolean> {
-				const webhook = await webhooksRequest<NotizyWebhook>(this, 'POST', '', {
-					url: this.getNodeWebhookUrl('default'),
-					events: this.getNodeParameter('events') as string[],
+				const webhook = await notizyApiRequest<NotizyWebhook>(this, 'POST', '/v1/webhooks', {
+					body: {
+						url: this.getNodeWebhookUrl('default'),
+						events: this.getNodeParameter('events') as string[],
+					},
 				});
 				this.getWorkflowStaticData('node').webhookSecret = webhook.secret;
 				return true;
