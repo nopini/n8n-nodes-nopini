@@ -28,7 +28,7 @@ Each event is one item with `id`, `event`, `created_at` and `data`. For example,
 
 - **Message**
   - **Get Many**: retrieve the messages of a conversation, or of all of them, newest first.
-  - **Reply**: send text, an image, a video, audio or a document in an existing conversation, on any channel. Files come from an earlier node or a public link.
+  - **Reply**: send text, an image, a video, audio or a document in an existing conversation, on any channel. Files come from an earlier node or a public link. On WhatsApp and Telegram, also buttons, a list of options, or a button that opens a link.
   - **Send Template**: send an approved WhatsApp template to a phone number, at any time. The node shows a field for every value the template needs.
 - **Conversation**
   - **Assign** and **Unassign**: hand a conversation to a team member, or take it back.
@@ -76,6 +76,14 @@ If you also start workflows on **Message Sent**, do not reply in them: every rep
 3. Set **Input Data Field Name** to the field that holds the file. Most nodes call it `data`.
 
 Files can be up to 100 MB. WhatsApp limits images to 5 MB, and audio and video to 16 MB. The file is stored at a public link: anyone who has the link can open it.
+
+### Ask a question with buttons
+
+1. Add the **Notizy** node with the resource **Message** and the operation **Reply**.
+2. Set **Message Type** to **Buttons** for up to 3 answers, or to **List** for up to 10, and add them.
+3. A tap comes back as a received message whose text is the answer, such as "Yes". Handle it in a workflow that starts on **Message Received**.
+
+This works on WhatsApp and Telegram.
 
 ### Hand a conversation to your team
 

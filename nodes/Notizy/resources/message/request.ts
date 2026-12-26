@@ -8,6 +8,7 @@ import {
 	type INodeExecutionData,
 } from 'n8n-workflow';
 import { notizyApiRequest, uploadFile } from '../../../shared/transport';
+import { interactiveContent, type InteractiveForm } from '../../interactive';
 import { templatePayload } from '../../template';
 
 /**
@@ -71,8 +72,10 @@ export async function prepareTemplate(
 	});
 }
 
+const FILE_TYPES = ['audio', 'document', 'image', 'video'];
+
 const isFileFromInput = (context: IExecuteSingleFunctions) =>
-	context.getNodeParameter('messageType') !== 'text' &&
+	FILE_TYPES.includes(context.getNodeParameter('messageType') as string) &&
 	context.getNodeParameter('fileSource', 'url') === 'binary';
 
 export async function prepareReply(
@@ -84,6 +87,21 @@ export async function prepareReply(
 		return withIdempotencyKey(this, options, {
 			type,
 			text: { body: this.getNodeParameter('text') as string },
+		});
+	}
+	if (!FILE_TYPES.includes(type)) {
+		const form = {
+			text: this.getNodeParameter('text'),
+			buttons: this.getNodeParameter('buttons', {}),
+			menuButton: this.getNodeParameter('menuButton', ''),
+			menuOptions: this.getNodeParameter('menuOptions', {}),
+			linkButton: this.getNodeParameter('linkButton', ''),
+			linkUrl: this.getNodeParameter('linkUrl', ''),
+			options: this.getNodeParameter('interactiveOptions', {}),
+		} as InteractiveForm;
+		return withIdempotencyKey(this, options, {
+			type: 'interactive',
+			interactive: interactiveContent(type, form),
 		});
 	}
 	const extra = Object.fromEntries(
