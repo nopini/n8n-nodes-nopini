@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The icon matches the Notizy logo.
+
 ## 0.2.0
 
 - New **Message > Reply**: send text or a file in a conversation, on any channel.
