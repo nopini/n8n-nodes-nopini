@@ -29,6 +29,11 @@ Each event is one item with `id`, `event`, `created_at` and `data`. For example,
 - **Message**
   - **Reply**: send text, an image, a video, audio or a document in an existing conversation, on any channel.
   - **Send Template**: send an approved WhatsApp template to a phone number, at any time. The node shows a field for every value the template needs.
+- **Contact**
+  - **Create or Update**: save a contact by phone number. A contact that already exists is updated.
+  - **Get** and **Get Many**: retrieve one contact, or search by name, phone number, email or tag.
+  - **Update** and **Delete**: change or delete a contact.
+  - **Add Tags** and **Remove Tags**: change a contact's tags and keep the others.
 - **Account**
   - **Get Many**: retrieve the connected accounts of every channel. Each account's `id` is the `account_id` used across the Notizy API.
 
@@ -65,6 +70,16 @@ If you also start workflows on **Message Sent**, do not reply in them: every rep
 Templates use your Notizy message quota. Carousel templates whose cards have variables and limited-time offers with an end date are not supported yet.
 
 The output has the status `PENDING`: Notizy accepted the message and sends it right after. To follow it, start a workflow on **Message Delivered** or **Message Failed**. When n8n retries a step, the message is still sent only once.
+
+### Save contacts from another app
+
+1. Add the **Notizy** node with the resource **Contact** and the operation **Create or Update**.
+2. Set **Phone** to the phone number with its country code, such as `6281234567890`.
+3. Under **Additional Fields**, add the name, email, tags and custom fields you want to save.
+
+Fields that are empty are left unchanged, and new tags and custom fields are added to the ones the contact has. Notizy writes custom field names in lowercase with underscores, so `Order Total` becomes `order_total`.
+
+If a workflow starts on **Contact Created** or **Contact Updated**, do not save the same contact in it: every change would start the workflow again.
 
 ### How the trigger works
 

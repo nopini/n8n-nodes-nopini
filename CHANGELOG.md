@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New **Contact** resource: create or update, get, search, update and delete contacts, and add or remove their tags.
 - The icon matches the Notizy logo.
 
 ## 0.2.0

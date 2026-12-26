@@ -1,13 +1,9 @@
 import { createHash } from 'node:crypto';
 import {
-	NodeApiError,
 	NodeOperationError,
 	type IDataObject,
 	type IExecuteSingleFunctions,
 	type IHttpRequestOptions,
-	type IN8nHttpFullResponse,
-	type INodeExecutionData,
-	type JsonObject,
 } from 'n8n-workflow';
 import { templatePayload } from '../../template';
 
@@ -84,23 +80,4 @@ export async function prepareReply(
 					...(this.getNodeParameter('mediaOptions', {}) as IDataObject),
 				};
 	return withIdempotencyKey(this, options, { type, [type]: content });
-}
-
-/** Shows Notizy's own reason, such as a missing variable or a closed 24-hour window. */
-export async function throwApiError(
-	this: IExecuteSingleFunctions,
-	items: INodeExecutionData[],
-	response: IN8nHttpFullResponse,
-): Promise<INodeExecutionData[]> {
-	if (response.statusCode < 400) return items;
-	const body = (response.body ?? {}) as {
-		message?: string;
-		errors?: Array<{ field: string; message: string }>;
-	};
-	throw new NodeApiError(this.getNode(), body as JsonObject, {
-		message: body.message ?? 'Notizy could not process the request',
-		description: body.errors?.map(({ field, message }) => `${field}: ${message}`).join('\n'),
-		httpCode: String(response.statusCode),
-		itemIndex: this.getItemIndex(),
-	});
 }

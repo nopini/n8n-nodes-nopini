@@ -47,3 +47,26 @@ export async function searchTemplates(
 		filter,
 	);
 }
+
+export async function searchContacts(
+	this: ILoadOptionsFunctions,
+	filter?: string,
+	cursor?: string,
+): Promise<INodeListSearchResult> {
+	const page = await notizyApiRequest<{
+		data: Array<{ id: string; name: string | null; phone: string | null; username: string | null }>;
+		next_cursor: string | null;
+	}>(this, 'GET', '/v1/contacts', {
+		qs: { limit: 100, ...(filter && { search: filter }), ...(cursor && { cursor }) },
+	});
+	return {
+		results: page.data.map(({ id, name, phone, username }) => {
+			const address = phone ?? username;
+			return {
+				name: name && address ? `${name} (${address})` : (name ?? address ?? id),
+				value: id,
+			};
+		}),
+		paginationToken: page.next_cursor ?? undefined,
+	};
+}

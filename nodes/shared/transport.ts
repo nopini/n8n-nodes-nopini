@@ -1,16 +1,19 @@
 import {
 	NodeApiError,
 	type IDataObject,
+	type IExecuteSingleFunctions,
 	type IHookFunctions,
 	type IHttpRequestMethods,
 	type ILoadOptionsFunctions,
+	type IN8nHttpFullResponse,
+	type INodeExecutionData,
 	type JsonObject,
 } from 'n8n-workflow';
 
 export const BASE_URL = 'https://api.notizy.id';
 
 export async function notizyApiRequest<T>(
-	context: IHookFunctions | ILoadOptionsFunctions,
+	context: IHookFunctions | ILoadOptionsFunctions | IExecuteSingleFunctions,
 	method: IHttpRequestMethods,
 	path: string,
 	{ body, qs }: { body?: IDataObject; qs?: IDataObject } = {},
@@ -26,4 +29,23 @@ export async function notizyApiRequest<T>(
 	} catch (error) {
 		throw new NodeApiError(context.getNode(), error as JsonObject);
 	}
+}
+
+/** Shows Notizy's own reason, such as a missing variable or a closed 24-hour window. */
+export async function throwApiError(
+	this: IExecuteSingleFunctions,
+	items: INodeExecutionData[],
+	response: IN8nHttpFullResponse,
+): Promise<INodeExecutionData[]> {
+	if (response.statusCode < 400) return items;
+	const body = (response.body ?? {}) as {
+		message?: string;
+		errors?: Array<{ field: string; message: string }>;
+	};
+	throw new NodeApiError(this.getNode(), body as JsonObject, {
+		message: body.message ?? 'Notizy could not process the request',
+		description: body.errors?.map(({ field, message }) => `${field}: ${message}`).join('\n'),
+		httpCode: String(response.statusCode),
+		itemIndex: this.getItemIndex(),
+	});
 }

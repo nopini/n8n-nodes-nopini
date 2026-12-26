@@ -1,5 +1,6 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { prepareReply, prepareTemplate, throwApiError } from './request';
+import { throwApiError } from '../../../shared/transport';
+import { prepareReply, prepareTemplate } from './request';
 
 const showForReply = { resource: ['message'], operation: ['reply'] };
 const showForTemplate = { resource: ['message'], operation: ['sendTemplate'] };
