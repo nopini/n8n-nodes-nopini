@@ -16,7 +16,7 @@ export async function notizyApiRequest<T>(
 	context: IHookFunctions | ILoadOptionsFunctions | IExecuteSingleFunctions,
 	method: IHttpRequestMethods,
 	path: string,
-	{ body, qs }: { body?: IDataObject; qs?: IDataObject } = {},
+	{ body, qs }: { body?: IDataObject | FormData; qs?: IDataObject } = {},
 ): Promise<T> {
 	try {
 		return (await context.helpers.httpRequestWithAuthentication.call(context, 'notizyApi', {
@@ -29,6 +29,18 @@ export async function notizyApiRequest<T>(
 	} catch (error) {
 		throw new NodeApiError(context.getNode(), error as JsonObject);
 	}
+}
+
+/** Puts a file on Notizy's public file storage, to send it by link. */
+export async function uploadFile(
+	context: IExecuteSingleFunctions,
+	accountId: string,
+	file: { data: Buffer; name: string; mimeType: string },
+): Promise<{ url: string; media_id?: string }> {
+	const body = new FormData();
+	body.append('account_id', accountId);
+	body.append('file', new Blob([file.data], { type: file.mimeType }), file.name);
+	return await notizyApiRequest(context, 'POST', '/v1/media', { body });
 }
 
 /** Shows Notizy's own reason, such as a missing variable or a closed 24-hour window. */

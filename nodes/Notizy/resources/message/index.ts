@@ -1,9 +1,25 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { getAllPages, getManyFields } from '../../../shared/getMany';
 import { throwApiError } from '../../../shared/transport';
-import { prepareReply, prepareTemplate } from './request';
+import { explainRepeatedFile, prepareDates, prepareReply, prepareTemplate } from './request';
 
 const showForReply = { resource: ['message'], operation: ['reply'] };
 const showForTemplate = { resource: ['message'], operation: ['sendTemplate'] };
+const showForFile = { ...showForReply, messageType: ['audio', 'document', 'image', 'video'] };
+
+const simpleFields = [
+	'id',
+	'conversation_id',
+	'direction',
+	'type',
+	'text',
+	'media_url',
+	'status',
+	'sent_by',
+	'created_at',
+];
+
+const filterValue = '={{ $value || undefined }}';
 
 export const messageDescription: INodeProperties[] = [
 	{
@@ -18,6 +34,18 @@ export const messageDescription: INodeProperties[] = [
 		},
 		options: [
 			{
+				name: 'Get Many',
+				value: 'getAll',
+				action: 'Get many messages',
+				description: 'Retrieve the messages of a conversation, or of all, newest first',
+				routing: {
+					request: { method: 'GET', url: '/v1/messages', ignoreHttpStatusErrors: true },
+					send: { paginate: true, preSend: [prepareDates] },
+					operations: { pagination: getAllPages(simpleFields) },
+					output: { postReceive: [throwApiError] },
+				},
+			},
+			{
 				name: 'Reply',
 				value: 'reply',
 				action: 'Reply in conversation',
@@ -29,7 +57,7 @@ export const messageDescription: INodeProperties[] = [
 						ignoreHttpStatusErrors: true,
 					},
 					send: { preSend: [prepareReply] },
-					output: { postReceive: [throwApiError] },
+					output: { postReceive: [explainRepeatedFile, throwApiError] },
 				},
 			},
 			{
@@ -91,6 +119,34 @@ export const messageDescription: INodeProperties[] = [
 		displayOptions: { show: { ...showForReply, messageType: ['text'] } },
 	},
 	{
+		displayName: 'File Source',
+		name: 'fileSource',
+		type: 'options',
+		options: [
+			{
+				name: 'Input Data',
+				value: 'binary',
+				description: 'A file from an earlier node',
+			},
+			{
+				name: 'URL',
+				value: 'url',
+				description: 'A public link to the file',
+			},
+		],
+		default: 'url',
+		displayOptions: { show: showForFile },
+	},
+	{
+		displayName: 'Input Data Field Name',
+		name: 'binaryPropertyName',
+		type: 'string',
+		required: true,
+		default: 'data',
+		hint: 'The name of the input field containing the file to send',
+		displayOptions: { show: { ...showForFile, fileSource: ['binary'] } },
+	},
+	{
 		displayName: 'File URL',
 		name: 'mediaUrl',
 		type: 'string',
@@ -98,9 +154,7 @@ export const messageDescription: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. https://example.com/image.png',
 		description: 'A public link to the file',
-		displayOptions: {
-			show: { ...showForReply, messageType: ['audio', 'document', 'image', 'video'] },
-		},
+		displayOptions: { show: { ...showForFile, fileSource: ['url'] } },
 	},
 	{
 		displayName: 'Options',
@@ -222,5 +276,51 @@ export const messageDescription: INodeProperties[] = [
 				supportAutoMap: false,
 			},
 		},
+	},
+
+	// ----------------------------------
+	//         message: getAll
+	// ----------------------------------
+	...getManyFields('message'),
+	{
+		displayName: 'Filters',
+		name: 'filters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: { resource: ['message'], operation: ['getAll'] } },
+		options: [
+			{
+				displayName: 'Conversation ID',
+				name: 'conversation_id',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. {{ $json.data.conversation_id }}',
+				routing: { send: { type: 'query', property: 'conversation_id', value: filterValue } },
+			},
+			{
+				displayName: 'Created After',
+				name: 'since',
+				type: 'dateTime',
+				default: '',
+			},
+			{
+				displayName: 'Created Before',
+				name: 'until',
+				type: 'dateTime',
+				default: '',
+			},
+			{
+				displayName: 'Direction',
+				name: 'direction',
+				type: 'options',
+				options: [
+					{ name: 'Received', value: 'inbound' },
+					{ name: 'Sent', value: 'outbound' },
+				],
+				default: 'inbound',
+				routing: { send: { type: 'query', property: 'direction' } },
+			},
+		],
 	},
 ];

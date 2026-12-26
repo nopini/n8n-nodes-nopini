@@ -70,3 +70,18 @@ export async function searchContacts(
 		paginationToken: page.next_cursor ?? undefined,
 	};
 }
+
+export async function searchMembers(
+	this: ILoadOptionsFunctions,
+	filter?: string,
+): Promise<INodeListSearchResult> {
+	const { data } = await notizyApiRequest<{
+		data: Array<{ id: string; name: string | null; email: string; status: string }>;
+	}>(this, 'GET', '/v1/members');
+	return matching(
+		data
+			.filter(({ status }) => status === 'ACTIVE')
+			.map(({ id, name, email }) => ({ name: name ? `${name} (${email})` : email, value: id })),
+		filter,
+	);
+}

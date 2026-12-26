@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- New **Contact** resource: create or update, get, search, update and delete contacts, and add or remove their tags.
+- New **Contact** resource: create or update, get, search, update and delete contacts, add or remove their tags, and subscribe or unsubscribe them from broadcasts.
+- New **Conversation** resource: assign, enable or disable the AI, resolve, reopen, add notes, get and search.
+- New **Message > Get Many**: retrieve the message history.
+- **Message > Reply** can send a file from an earlier node.
 - The icon matches the Notizy logo.
 
 ## 0.2.0

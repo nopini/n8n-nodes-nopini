@@ -1,17 +1,34 @@
-import type { INodeProperties } from 'n8n-workflow';
+import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
+import { getAllPages, getManyFields, simplify } from '../../../shared/getMany';
 import { throwApiError } from '../../../shared/transport';
-import {
-	addTagsAndCustomFields,
-	getAllPages,
-	prepareTags,
-	prepareUpdate,
-	prepareUpsert,
-	simplifyContact,
-} from './request';
+import { addTagsAndCustomFields, prepareTags, prepareUpdate, prepareUpsert } from './request';
 
 const show = (...operation: string[]) => ({ show: { resource: ['contact'], operation } });
 
 const contactUrl = '=/v1/contacts/{{ encodeURIComponent($parameter.contactId) }}';
+
+const simpleFields = [
+	'id',
+	'name',
+	'phone',
+	'username',
+	'email',
+	'tags',
+	'attributes',
+	'subscribed',
+	'last_inbound_at',
+	'created_at',
+];
+
+const setOptOut = (opted_out: boolean): INodePropertyOptions['routing'] => ({
+	request: {
+		method: 'POST',
+		url: `${contactUrl}/opt-out`,
+		body: { opted_out },
+		ignoreHttpStatusErrors: true,
+	},
+	output: { postReceive: [throwApiError] },
+});
 
 const contactFields: INodeProperties[] = [
 	{
@@ -117,7 +134,7 @@ export const contactDescription: INodeProperties[] = [
 				description: 'Retrieve a contact',
 				routing: {
 					request: { method: 'GET', url: contactUrl, ignoreHttpStatusErrors: true },
-					output: { postReceive: [throwApiError, simplifyContact] },
+					output: { postReceive: [throwApiError, simplify(simpleFields)] },
 				},
 			},
 			{
@@ -128,7 +145,7 @@ export const contactDescription: INodeProperties[] = [
 				routing: {
 					request: { method: 'GET', url: '/v1/contacts', ignoreHttpStatusErrors: true },
 					send: { paginate: true },
-					operations: { pagination: getAllPages },
+					operations: { pagination: getAllPages(simpleFields) },
 					output: { postReceive: [throwApiError] },
 				},
 			},
@@ -142,6 +159,20 @@ export const contactDescription: INodeProperties[] = [
 					send: { preSend: [prepareTags] },
 					output: { postReceive: [throwApiError] },
 				},
+			},
+			{
+				name: 'Subscribe',
+				value: 'subscribe',
+				action: 'Subscribe contact to broadcasts',
+				description: 'Let a contact receive broadcasts again',
+				routing: setOptOut(false),
+			},
+			{
+				name: 'Unsubscribe',
+				value: 'unsubscribe',
+				action: 'Unsubscribe contact from broadcasts',
+				description: 'Stop broadcasts to a contact',
+				routing: setOptOut(true),
 			},
 			{
 				name: 'Update',
@@ -163,7 +194,15 @@ export const contactDescription: INodeProperties[] = [
 		type: 'resourceLocator',
 		default: { mode: 'list', value: '' },
 		required: true,
-		displayOptions: show('addTags', 'delete', 'get', 'removeTags', 'update'),
+		displayOptions: show(
+			'addTags',
+			'delete',
+			'get',
+			'removeTags',
+			'subscribe',
+			'unsubscribe',
+			'update',
+		),
 		modes: [
 			{
 				displayName: 'From List',
@@ -229,31 +268,7 @@ export const contactDescription: INodeProperties[] = [
 			contactFields[3],
 		],
 	},
-	{
-		displayName: 'Return All',
-		name: 'returnAll',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to return all results or only up to a given limit',
-		displayOptions: show('getAll'),
-	},
-	{
-		displayName: 'Limit',
-		name: 'limit',
-		type: 'number',
-		typeOptions: { minValue: 1 },
-		default: 50,
-		description: 'Max number of results to return',
-		displayOptions: { show: { ...show('getAll').show, returnAll: [false] } },
-	},
-	{
-		displayName: 'Simplify',
-		name: 'simplify',
-		type: 'boolean',
-		default: true,
-		description: 'Whether to return a simplified version of the response instead of the raw data',
-		displayOptions: show('get', 'getAll'),
-	},
+	...getManyFields('contact'),
 	{
 		displayName: 'Filters',
 		name: 'filters',

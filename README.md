@@ -27,13 +27,21 @@ Each event is one item with `id`, `event`, `created_at` and `data`. For example,
 ### Notizy
 
 - **Message**
-  - **Reply**: send text, an image, a video, audio or a document in an existing conversation, on any channel.
+  - **Get Many**: retrieve the messages of a conversation, or of all of them, newest first.
+  - **Reply**: send text, an image, a video, audio or a document in an existing conversation, on any channel. Files come from an earlier node or a public link.
   - **Send Template**: send an approved WhatsApp template to a phone number, at any time. The node shows a field for every value the template needs.
+- **Conversation**
+  - **Assign** and **Unassign**: hand a conversation to a team member, or take it back.
+  - **Enable AI** and **Disable AI**: choose whether the AI answers in a conversation.
+  - **Resolve** and **Reopen**: close a conversation or open it again.
+  - **Add Note**: leave an internal note that only your team sees.
+  - **Get** and **Get Many**: retrieve one conversation, or filter by account, contact or status.
 - **Contact**
   - **Create or Update**: save a contact by phone number. A contact that already exists is updated.
   - **Get** and **Get Many**: retrieve one contact, or search by name, phone number, email or tag.
   - **Update** and **Delete**: change or delete a contact.
   - **Add Tags** and **Remove Tags**: change a contact's tags and keep the others.
+  - **Subscribe** and **Unsubscribe**: choose whether a contact receives broadcasts.
 - **Account**
   - **Get Many**: retrieve the connected accounts of every channel. Each account's `id` is the `account_id` used across the Notizy API.
 
@@ -60,6 +68,20 @@ The key gives full access to your organization, so keep it secret.
 WhatsApp, Messenger and Instagram only take replies within 24 hours of the contact's last message. After that, use **Send Template** on WhatsApp.
 
 If you also start workflows on **Message Sent**, do not reply in them: every reply would start the workflow again.
+
+### Send a file from an earlier node
+
+1. Add the **Notizy** node with the resource **Message** and the operation **Reply**.
+2. Choose the **Message Type**, such as **Document**, and set **File Source** to **Input Data**.
+3. Set **Input Data Field Name** to the field that holds the file. Most nodes call it `data`.
+
+Files can be up to 100 MB. WhatsApp limits images to 5 MB, and audio and video to 16 MB. The file is stored at a public link: anyone who has the link can open it.
+
+### Hand a conversation to your team
+
+1. After the **Notizy Trigger**, add an **If** node that looks for a word in `{{ $json.data.text }}`, such as "refund".
+2. Add the **Notizy** node with the resource **Conversation** and the operation **Assign**, and choose the team member. They are notified and the AI stops answering.
+3. Add another **Notizy** node with the operation **Add Note** to tell them why.
 
 ### Send a WhatsApp template
 

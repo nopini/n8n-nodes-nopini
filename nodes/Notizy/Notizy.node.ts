@@ -1,9 +1,16 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { BASE_URL } from '../shared/transport';
 import { getTemplateFields } from './methods/getTemplateFields';
-import { searchAccounts, searchContacts, searchTemplates } from './methods/listSearch';
+import {
+	searchAccounts,
+	searchContacts,
+	searchMembers,
+	searchTemplates,
+} from './methods/listSearch';
+import { getAccounts } from './methods/loadOptions';
 import { accountDescription } from './resources/account';
 import { contactDescription } from './resources/contact';
+import { conversationDescription } from './resources/conversation';
 import { messageDescription } from './resources/message';
 
 export class Notizy implements INodeType {
@@ -50,6 +57,10 @@ export class Notizy implements INodeType {
 						value: 'contact',
 					},
 					{
+						name: 'Conversation',
+						value: 'conversation',
+					},
+					{
 						name: 'Message',
 						value: 'message',
 					},
@@ -58,12 +69,14 @@ export class Notizy implements INodeType {
 			},
 			...accountDescription,
 			...contactDescription,
+			...conversationDescription,
 			...messageDescription,
 		],
 	};
 
 	methods = {
-		listSearch: { searchAccounts, searchContacts, searchTemplates },
+		listSearch: { searchAccounts, searchContacts, searchMembers, searchTemplates },
+		loadOptions: { getAccounts },
 		resourceMapping: { getTemplateFields },
 	};
 }
