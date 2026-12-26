@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - New **Contact** resource: create or update, get, search, update and delete contacts, add or remove their tags, and subscribe or unsubscribe them from broadcasts.
 - New **Conversation** resource: assign, enable or disable the AI, resolve, reopen, add notes, get and search.
