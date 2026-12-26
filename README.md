@@ -10,7 +10,21 @@ Notizy is a customer messaging inbox for WhatsApp, Messenger, Instagram, Telegra
 
 Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation and enter `@notizy/n8n-nodes-notizy` as the package name.
 
-## Operations
+## Nodes
+
+### Notizy Trigger
+
+Starts a workflow when something happens in Notizy. Pick one or more events:
+
+- **Messages**: received, sent, delivered, read, failed
+- **Conversations**: assigned, unassigned, resolved, reopened, AI enabled, AI disabled
+- **Contacts**: created, updated, deleted
+- **Calls**: started, ended
+- **Broadcasts**: completed
+
+Each event is one item with `id`, `event`, `created_at` and `data`. For example, `{{ $json.data.text }}` is the text of a received message.
+
+### Notizy
 
 - **Account**
   - **Get Many**: retrieve the connected accounts of every channel. Each account's `id` is the `account_id` used across the Notizy API.
@@ -26,7 +40,18 @@ The key gives full access to your organization, so keep it secret.
 
 ## Usage
 
-Add the **Notizy** node to a workflow, choose your credential, then select the **Account** resource and the **Get Many** operation. The node returns one item per connected account.
+### Start a workflow when a customer writes
+
+1. Add the **Notizy Trigger** node and choose your credential.
+2. Keep the event **Message Received**.
+3. Click **Listen for test event** and send a message to one of your Notizy accounts.
+4. Add the nodes that should follow, then activate the workflow.
+
+The node creates its own webhook in Notizy when the workflow is activated and removes it when the workflow is deactivated. It only accepts requests signed by Notizy.
+
+Notizy must be able to reach your n8n over the internet, so a local address such as `http://localhost:5678` does not work. On a self-hosted n8n, set [`WEBHOOK_URL`](https://docs.n8n.io/hosting/configuration/configuration-examples/webhook-url/) to its public address.
+
+If you rotate the webhook's signing secret in Notizy, deactivate the workflow and activate it again.
 
 ## Development
 
@@ -34,6 +59,7 @@ Add the **Notizy** node to a workflow, choose your credential, then select the *
 npm install
 npm run dev       # starts n8n in Docker with this node loaded, at http://localhost:5678
 npm run lint
+npm test
 npm run build
 ```
 

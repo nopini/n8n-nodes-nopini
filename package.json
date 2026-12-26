@@ -24,6 +24,7 @@
 		"lint": "n8n-node lint",
 		"lint:fix": "n8n-node lint --fix",
 		"release": "n8n-node release",
+		"test": "node --test test/*.test.mjs",
 		"prepublishOnly": "n8n-node prerelease"
 	},
 	"files": [
@@ -39,7 +40,8 @@
 			"dist/credentials/NotizyApi.credentials.js"
 		],
 		"nodes": [
-			"dist/nodes/Notizy/Notizy.node.js"
+			"dist/nodes/Notizy/Notizy.node.js",
+			"dist/nodes/NotizyTrigger/NotizyTrigger.node.js"
 		]
 	},
 	"devDependencies": {
