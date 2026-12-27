@@ -53,7 +53,7 @@ Each event is one item with `id`, `event`, `created_at` and `data`. For example,
 
 You need a Nopini account and must be an admin of the organization you connect.
 
-1. In the Nopini dashboard, open **Settings > API** and create an API key.
+1. In the Nopini dashboard, open **Settings > API & Webhooks** and create an API key.
 2. In n8n, create a **Nopini API** credential and paste the key.
 
 The key gives full access to your organization, so keep it secret.

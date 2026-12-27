@@ -23,7 +23,7 @@ export class NopiniApi implements ICredentialType {
 			typeOptions: { password: true },
 			required: true,
 			default: '',
-			description: 'Create one in the Nopini dashboard under Settings > API',
+			description: 'Create one in the Nopini dashboard under Settings > API & Webhooks',
 		},
 	];
 
