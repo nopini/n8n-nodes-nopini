@@ -6,14 +6,14 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 
-export class NotizyApi implements ICredentialType {
-	name = 'notizyApi';
+export class NopiniApi implements ICredentialType {
+	name = 'nopiniApi';
 
-	displayName = 'Notizy API';
+	displayName = 'Nopini API';
 
-	icon: Icon = { light: 'file:../icons/notizy.svg', dark: 'file:../icons/notizy.dark.svg' };
+	icon: Icon = { light: 'file:../icons/nopini.svg', dark: 'file:../icons/nopini.dark.svg' };
 
-	documentationUrl = 'https://github.com/notizy-id/n8n-nodes-notizy#credentials';
+	documentationUrl = 'https://github.com/nopini/n8n-nodes-nopini#credentials';
 
 	properties: INodeProperties[] = [
 		{
@@ -23,7 +23,7 @@ export class NotizyApi implements ICredentialType {
 			typeOptions: { password: true },
 			required: true,
 			default: '',
-			description: 'Create one in the Notizy dashboard under Settings > API',
+			description: 'Create one in the Nopini dashboard under Settings > API',
 		},
 	];
 
@@ -38,7 +38,7 @@ export class NotizyApi implements ICredentialType {
 
 	test: ICredentialTestRequest = {
 		request: {
-			baseURL: 'https://api.notizy.id',
+			baseURL: 'https://api.nopini.com',
 			url: '/v1/accounts',
 		},
 	};

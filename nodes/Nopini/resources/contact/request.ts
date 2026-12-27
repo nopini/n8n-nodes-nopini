@@ -5,7 +5,7 @@ import type {
 	IN8nHttpFullResponse,
 	INodeExecutionData,
 } from 'n8n-workflow';
-import { notizyApiRequest } from '../../../shared/transport';
+import { nopiniApiRequest } from '../../../shared/transport';
 import { contactChanges, mergeIntoContact, splitTags } from '../../contact';
 
 interface Contact extends IDataObject {
@@ -37,7 +37,7 @@ export async function addTagsAndCustomFields(
 	const contact = response.body as unknown as Contact;
 	const changes = mergeIntoContact(contact, changesOf(this));
 	if (!changes) return items;
-	const json = await notizyApiRequest<Contact>(this, 'PATCH', contactPath(contact.id), {
+	const json = await nopiniApiRequest<Contact>(this, 'PATCH', contactPath(contact.id), {
 		body: changes,
 	});
 	return [{ json }];
@@ -51,7 +51,7 @@ export async function prepareUpdate(
 	let merged: IDataObject | undefined;
 	if (added.tags || added.attributes) {
 		const id = this.getNodeParameter('contactId', '', { extractValue: true }) as string;
-		merged = mergeIntoContact(await notizyApiRequest<Contact>(this, 'GET', contactPath(id)), added);
+		merged = mergeIntoContact(await nopiniApiRequest<Contact>(this, 'GET', contactPath(id)), added);
 	}
 	return { ...options, body: { name, email, phone, ...merged } };
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { interactiveContent } from '../nodes/Notizy/interactive.ts';
+import { interactiveContent } from '../nodes/Nopini/interactive.ts';
 
 test('buttons, with a header and footer', () => {
 	assert.deepEqual(

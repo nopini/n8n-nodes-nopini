@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- Notizy is now Nopini. This package replaces `@notizy/n8n-nodes-notizy` and does everything version 0.3.0 did. See "Moving from the Notizy node" in the README.
+
 ## 0.3.0
 
 - New **Contact** resource: create or update, get, search, update and delete contacts, add or remove their tags, and subscribe or unsubscribe them from broadcasts.

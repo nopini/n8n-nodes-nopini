@@ -90,7 +90,7 @@ export const messageDescription: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. {{ $json.data.conversation_id }}',
 		description:
-			'The conversation to reply in. After a Notizy Trigger, use the <code>data.conversation_id</code> of the message.',
+			'The conversation to reply in. After a Nopini Trigger, use the <code>data.conversation_id</code> of the message.',
 		hint: "WhatsApp, Messenger and Instagram only take replies within 24 hours of the contact's last message",
 		displayOptions: { show: showForReply },
 	},

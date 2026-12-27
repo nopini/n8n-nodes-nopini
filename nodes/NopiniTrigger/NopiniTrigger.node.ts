@@ -6,10 +6,10 @@ import {
 	type IWebhookFunctions,
 	type IWebhookResponseData,
 } from 'n8n-workflow';
-import { notizyApiRequest } from '../shared/transport';
-import { isValidSignature } from './signature';
+import { nopiniApiRequest } from '../shared/transport';
+import { isValidSignature, signatureHeader } from './signature';
 
-interface NotizyWebhook {
+interface NopiniWebhook {
 	id: string;
 	url: string;
 	events: string[];
@@ -17,10 +17,10 @@ interface NotizyWebhook {
 	secret: string;
 }
 
-/** This node's webhooks in Notizy: n8n gives every trigger its own URL. */
-async function findOwnWebhooks(context: IHookFunctions): Promise<NotizyWebhook[]> {
+/** This node's webhooks in Nopini: n8n gives every trigger its own URL. */
+async function findOwnWebhooks(context: IHookFunctions): Promise<NopiniWebhook[]> {
 	const url = context.getNodeWebhookUrl('default');
-	const { data } = await notizyApiRequest<{ data: NotizyWebhook[] }>(
+	const { data } = await nopiniApiRequest<{ data: NopiniWebhook[] }>(
 		context,
 		'GET',
 		'/v1/webhooks',
@@ -30,28 +30,28 @@ async function findOwnWebhooks(context: IHookFunctions): Promise<NotizyWebhook[]
 
 async function deleteOwnWebhooks(context: IHookFunctions): Promise<void> {
 	for (const { id } of await findOwnWebhooks(context)) {
-		await notizyApiRequest(context, 'DELETE', `/v1/webhooks/${encodeURIComponent(id)}`);
+		await nopiniApiRequest(context, 'DELETE', `/v1/webhooks/${encodeURIComponent(id)}`);
 	}
 	delete context.getWorkflowStaticData('node').webhookSecret;
 }
 
-export class NotizyTrigger implements INodeType {
+export class NopiniTrigger implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'Notizy Trigger',
-		name: 'notizyTrigger',
-		icon: { light: 'file:../../icons/notizy.svg', dark: 'file:../../icons/notizy.dark.svg' },
+		displayName: 'Nopini Trigger',
+		name: 'nopiniTrigger',
+		icon: { light: 'file:../../icons/nopini.svg', dark: 'file:../../icons/nopini.dark.svg' },
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
-		description: 'Starts the workflow when something happens in Notizy, such as a new message',
+		description: 'Starts the workflow when something happens in Nopini, such as a new message',
 		defaults: {
-			name: 'Notizy Trigger',
+			name: 'Nopini Trigger',
 		},
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
-				name: 'notizyApi',
+				name: 'nopiniApi',
 				required: true,
 			},
 		],
@@ -177,7 +177,7 @@ export class NotizyTrigger implements INodeType {
 			},
 
 			async create(this: IHookFunctions): Promise<boolean> {
-				const webhook = await notizyApiRequest<NotizyWebhook>(this, 'POST', '/v1/webhooks', {
+				const webhook = await nopiniApiRequest<NopiniWebhook>(this, 'POST', '/v1/webhooks', {
 					body: {
 						url: this.getNodeWebhookUrl('default'),
 						events: this.getNodeParameter('events') as string[],
@@ -196,7 +196,7 @@ export class NotizyTrigger implements INodeType {
 
 	async webhook(this: IWebhookFunctions): Promise<IWebhookResponseData> {
 		const valid = isValidSignature(
-			this.getHeaderData()['x-notizy-signature'],
+			signatureHeader(this.getHeaderData()),
 			this.getRequestObject().rawBody,
 			this.getWorkflowStaticData('node').webhookSecret,
 		);

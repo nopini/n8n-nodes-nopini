@@ -1,5 +1,5 @@
 {
-	"node": "@notizy/n8n-nodes-notizy.notizyTrigger",
+	"node": "@nopini/n8n-nodes-nopini.nopini",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Communication", "Marketing & Content", "Sales"],
@@ -7,12 +7,12 @@
 	"resources": {
 		"primaryDocumentation": [
 			{
-				"url": "https://github.com/notizy-id/n8n-nodes-notizy#readme"
+				"url": "https://github.com/nopini/n8n-nodes-nopini#readme"
 			}
 		],
 		"credentialDocumentation": [
 			{
-				"url": "https://github.com/notizy-id/n8n-nodes-notizy#credentials"
+				"url": "https://github.com/nopini/n8n-nodes-nopini#credentials"
 			}
 		]
 	}

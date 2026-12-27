@@ -13,24 +13,24 @@ import { contactDescription } from './resources/contact';
 import { conversationDescription } from './resources/conversation';
 import { messageDescription } from './resources/message';
 
-export class Notizy implements INodeType {
+export class Nopini implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'Notizy',
-		name: 'notizy',
-		icon: { light: 'file:../../icons/notizy.svg', dark: 'file:../../icons/notizy.dark.svg' },
+		displayName: 'Nopini',
+		name: 'nopini',
+		icon: { light: 'file:../../icons/nopini.svg', dark: 'file:../../icons/nopini.dark.svg' },
 		group: ['output'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Work with your Notizy customer messaging inbox',
+		description: 'Work with your Nopini customer messaging inbox',
 		defaults: {
-			name: 'Notizy',
+			name: 'Nopini',
 		},
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
-				name: 'notizyApi',
+				name: 'nopiniApi',
 				required: true,
 			},
 		],

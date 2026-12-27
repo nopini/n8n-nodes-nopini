@@ -118,7 +118,7 @@ export const conversationDescription: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. {{ $json.data.conversation_id }}',
 		description:
-			'After a Notizy Trigger, use the <code>data.conversation_id</code> of the message. Message operations return it as <code>conversation_id</code>.',
+			'After a Nopini Trigger, use the <code>data.conversation_id</code> of the message. Message operations return it as <code>conversation_id</code>.',
 		displayOptions: show(
 			'addNote',
 			'assign',

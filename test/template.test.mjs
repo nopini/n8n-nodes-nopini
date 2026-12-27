@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { templateFields, templatePayload } from '../nodes/Notizy/template.ts';
+import { templateFields, templatePayload } from '../nodes/Nopini/template.ts';
 
 const ids = (template) => templateFields(template).map(({ id }) => id);
 

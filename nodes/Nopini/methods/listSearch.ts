@@ -1,5 +1,5 @@
 import type { ILoadOptionsFunctions, INodeListSearchResult } from 'n8n-workflow';
-import { notizyApiRequest } from '../../shared/transport';
+import { nopiniApiRequest } from '../../shared/transport';
 import type { Template } from '../template';
 
 const matching = (results: INodeListSearchResult['results'], filter = '') => ({
@@ -10,7 +10,7 @@ export async function searchAccounts(
 	this: ILoadOptionsFunctions,
 	filter?: string,
 ): Promise<INodeListSearchResult> {
-	const { data } = await notizyApiRequest<{
+	const { data } = await nopiniApiRequest<{
 		data: Array<{ id: string; display_name: string | null; display_phone_number: string }>;
 	}>(this, 'GET', '/v1/whatsapp/accounts');
 	return matching(
@@ -26,7 +26,7 @@ export async function searchAccounts(
 export async function getTemplates(context: ILoadOptionsFunctions): Promise<Template[]> {
 	const accountId = context.getCurrentNodeParameter('accountId', { extractValue: true });
 	if (!accountId) return [];
-	const { data } = await notizyApiRequest<{ data: Template[] }>(
+	const { data } = await nopiniApiRequest<{ data: Template[] }>(
 		context,
 		'GET',
 		'/v1/whatsapp/templates',
@@ -53,7 +53,7 @@ export async function searchContacts(
 	filter?: string,
 	cursor?: string,
 ): Promise<INodeListSearchResult> {
-	const page = await notizyApiRequest<{
+	const page = await nopiniApiRequest<{
 		data: Array<{ id: string; name: string | null; phone: string | null; username: string | null }>;
 		next_cursor: string | null;
 	}>(this, 'GET', '/v1/contacts', {
@@ -75,7 +75,7 @@ export async function searchMembers(
 	this: ILoadOptionsFunctions,
 	filter?: string,
 ): Promise<INodeListSearchResult> {
-	const { data } = await notizyApiRequest<{
+	const { data } = await nopiniApiRequest<{
 		data: Array<{ id: string; name: string | null; email: string; status: string }>;
 	}>(this, 'GET', '/v1/members');
 	return matching(

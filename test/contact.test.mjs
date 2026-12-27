@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contactChanges, mergeIntoContact, splitTags } from '../nodes/Notizy/contact.ts';
+import { contactChanges, mergeIntoContact, splitTags } from '../nodes/Nopini/contact.ts';
 
 const contact = { tags: ['vip'], attributes: { plan: 'gold', city: 'Solo' } };
 

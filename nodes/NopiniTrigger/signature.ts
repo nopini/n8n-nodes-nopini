@@ -2,8 +2,14 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const MAX_AGE_SECONDS = 300;
 
+/** The old header carries the same signature, from before Notizy became Nopini. */
+export function signatureHeader(headers: object): unknown {
+	const all = headers as Record<string, unknown>;
+	return all['x-nopini-signature'] ?? all['x-notizy-signature'];
+}
+
 /**
- * Checks the `X-Notizy-Signature` header: `t=<unix seconds>,v1=<hex>`, where the
+ * Checks the `X-Nopini-Signature` header: `t=<unix seconds>,v1=<hex>`, where the
  * hex is the HMAC-SHA256 of `<t>.<raw body>` with the webhook's secret.
  */
 export function isValidSignature(

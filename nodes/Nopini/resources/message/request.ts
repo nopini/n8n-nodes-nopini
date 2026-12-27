@@ -7,7 +7,7 @@ import {
 	type IN8nHttpFullResponse,
 	type INodeExecutionData,
 } from 'n8n-workflow';
-import { notizyApiRequest, uploadFile } from '../../../shared/transport';
+import { nopiniApiRequest, uploadFile } from '../../../shared/transport';
 import { interactiveContent, type InteractiveForm } from '../../interactive';
 import { templatePayload } from '../../template';
 
@@ -120,7 +120,7 @@ export async function prepareReply(
 	const { fileName, mimeType } = this.helpers.assertBinaryData(field);
 	const data = await this.helpers.getBinaryDataBuffer(field);
 	const conversationId = this.getNodeParameter('conversationId') as string;
-	const { account_id } = await notizyApiRequest<{ account_id: string }>(
+	const { account_id } = await nopiniApiRequest<{ account_id: string }>(
 		this,
 		'GET',
 		`/v1/conversations/${encodeURIComponent(conversationId)}`,

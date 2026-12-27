@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
-import { isValidSignature } from '../nodes/NotizyTrigger/signature.ts';
+import { isValidSignature, signatureHeader } from '../nodes/NopiniTrigger/signature.ts';
 
 const secret = 'whsec_test';
 const body = '{"event":"message.received","data":{"text":"Halo 👋"}}';
@@ -9,9 +9,15 @@ const now = 1_800_000_000;
 const sign = (t, b = body, s = secret) =>
 	`t=${t},v1=${createHmac('sha256', s).update(`${t}.${b}`).digest('hex')}`;
 
-test('accepts a request signed by Notizy', () => {
+test('accepts a request signed by Nopini', () => {
 	assert.equal(isValidSignature(sign(now), Buffer.from(body), secret, now), true);
 	assert.equal(isValidSignature(sign(now - 299), body, secret, now), true);
+});
+
+test('reads the new header, or the old one when it comes alone', () => {
+	assert.equal(signatureHeader({ 'x-nopini-signature': 'new', 'x-notizy-signature': 'old' }), 'new');
+	assert.equal(signatureHeader({ 'x-notizy-signature': 'old' }), 'old');
+	assert.equal(signatureHeader({}), undefined);
 });
 
 test('rejects anything else', () => {
